@@ -1,0 +1,990 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Jhay's Blog | Technology, Ideas & Innovation</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#101D36',
+                        brand: '#315B9A',
+                        accent: '#4779CB',
+                        surface: '#F5F7FB'
+                    },
+                    fontFamily: {
+                        sans: ['DM Sans', 'sans-serif'],
+                        heading: ['Manrope', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: #101D36;
+            background: #ffffff;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -7px;
+            width: 0;
+            height: 2px;
+            background: #4779CB;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #4779CB;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .hero-background {
+            background:
+                radial-gradient(circle at 85% 20%, rgba(71, 121, 203, 0.22), transparent 30%),
+                radial-gradient(circle at 10% 90%, rgba(49, 91, 154, 0.15), transparent 35%),
+                #101D36;
+        }
+
+        .hero-grid {
+            background-image:
+                linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+            background-size: 45px 45px;
+        }
+
+        .blog-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 20px 45px rgba(16, 29, 54, 0.09);
+        }
+
+        .topic-item {
+            transition: all 0.3s ease;
+        }
+
+        .topic-item:hover {
+            background: #315B9A;
+            color: #ffffff;
+            border-color: #315B9A;
+        }
+
+        .dashboard-card {
+            background: linear-gradient(135deg, #ffffff, #F5F7FB);
+        }
+
+        .mobile-menu {
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu.hidden-menu {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            pointer-events: none;
+        }
+
+        .mobile-menu.show-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #315B9A;
+            box-shadow: 0 0 0 3px rgba(49, 91, 154, 0.1);
+        }
+
+        ::selection {
+            background: #315B9A;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="w-full bg-white border-b border-slate-100 sticky top-0 z-50">
+
+        <nav class="max-w-7xl mx-auto px-5 md:px-8 h-20 flex items-center justify-between">
+
+            <!-- LOGO -->
+            <a href="{% url 'index' %}" class="flex items-center gap-2">
+                <div class="w-10 h-10 rounded-xl bg-[#101D36] flex items-center justify-center">
+                    <span class="text-white font-extrabold text-xl">J</span>
+                </div>
+
+                <div>
+                    <span class="font-extrabold text-xl tracking-tight text-[#101D36]">
+                        Jhay's<span class="text-[#315B9A]">Blog.</span>
+                    </span>
+                    <p class="text-[9px] uppercase tracking-[0.25em] text-slate-400 font-bold">
+                        Technology & Ideas
+                    </p>
+                </div>
+            </a>
+
+            <!-- DESKTOP NAVIGATION -->
+            {% if user.is_authenticated %}
+
+            <div class="hidden lg:flex items-center gap-5">
+
+                <!-- AUTHENTICATED SEARCH -->
+                <form id="blog-search-form" class="relative w-72">
+                    <input
+                        id="blog-search-input"
+                        type="search"
+                        name="q"
+                        placeholder="Search articles..."
+                        class="search-input w-full bg-[#F5F7FB] border border-slate-200 rounded-xl py-3 pl-4 pr-11 text-sm"
+                    >
+
+                    <button type="submit" class="absolute right-4 top-1/2 -translate-y-1/2 text-[#315B9A]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-[#E8EFFA] flex items-center justify-center">
+                        <span class="font-bold text-[#315B9A]">
+                            {{ user.username|first|upper }}
+                        </span>
+                    </div>
+
+                    <span class="font-semibold text-sm text-[#101D36]">
+                        {{ user.username }}
+                    </span>
+                </div>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                        class="text-sm font-bold text-slate-500 hover:text-red-500 transition">
+                        Logout
+                    </button>
+                </form>
+
+            </div>
+
+            {% else %}
+
+            <div class="hidden lg:flex items-center gap-9">
+
+                <a href="{% url 'index' %}" class="nav-link text-sm font-semibold">
+                    Home
+                </a>
+
+                <a href="#blog" class="nav-link text-sm font-semibold">
+                    Articles
+                </a>
+
+                <a href="#about" class="nav-link text-sm font-semibold">
+                    About
+                </a>
+
+                <a href="{% url 'login' %}"
+                   class="text-sm font-bold text-[#101D36] hover:text-[#315B9A] transition">
+                    Sign in
+                </a>
+
+                <a href="{% url 'register' %}"
+                   class="bg-[#101D36] text-white px-6 py-3 rounded-xl text-sm font-bold hover:bg-[#315B9A] transition">
+                    Get started
+                </a>
+
+            </div>
+
+            {% endif %}
+
+            <!-- MOBILE MENU BUTTON -->
+            {% if not user.is_authenticated %}
+            <button id="mobile-menu-button"
+                    class="lg:hidden w-11 h-11 flex items-center justify-center rounded-xl bg-[#F5F7FB]"
+                    aria-label="Open navigation menu">
+
+                <svg id="menu-icon" xmlns="http://www.w3.org/2000/svg"
+                     width="23" height="23" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round">
+                    <path d="M4 6h16"></path>
+                    <path d="M4 12h16"></path>
+                    <path d="M4 18h16"></path>
+                </svg>
+
+                <svg id="close-icon" class="hidden" xmlns="http://www.w3.org/2000/svg"
+                     width="23" height="23" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round">
+                    <path d="m18 6-12 12"></path>
+                    <path d="m6 6 12 12"></path>
+                </svg>
+
+            </button>
+            {% endif %}
+
+        </nav>
+
+        <!-- MOBILE MENU -->
+        {% if not user.is_authenticated %}
+        <div id="mobile-menu"
+             class="mobile-menu hidden-menu absolute top-20 left-0 w-full bg-white border-b border-slate-100 shadow-xl lg:hidden">
+
+            <div class="max-w-7xl mx-auto px-5 py-7 flex flex-col gap-6">
+
+                <a href="{% url 'index' %}" class="font-semibold text-[#101D36] mobile-menu-link">
+                    Home
+                </a>
+
+                <a href="#blog" class="font-semibold text-[#101D36] mobile-menu-link">
+                    Articles
+                </a>
+
+                <a href="#about" class="font-semibold text-[#101D36] mobile-menu-link">
+                    About
+                </a>
+
+                <div class="border-t border-slate-100 pt-5 flex flex-col gap-4">
+
+                    <a href="{% url 'login' %}" class="font-bold text-[#101D36]">
+                        Sign in
+                    </a>
+
+                    <a href="{% url 'register' %}"
+                       class="bg-[#101D36] text-white text-center py-4 rounded-xl font-bold">
+                        Get started
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+        {% endif %}
+
+    </header>
+
+
+    <!-- VISITOR HERO -->
+    {% if not user.is_authenticated %}
+
+    <section class="hero-background hero-grid relative overflow-hidden">
+
+        <div class="max-w-7xl mx-auto px-5 md:px-8 py-24 md:py-36 relative z-10">
+
+            <div class="max-w-3xl">
+
+                <div class="inline-flex items-center gap-2 border border-white/20 bg-white/10 rounded-full px-4 py-2 mb-8">
+                    <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+
+                    <span class="text-white/80 text-xs font-bold uppercase tracking-[0.2em]">
+                        Technology · Knowledge · Innovation
+                    </span>
+                </div>
+
+                <h1 class="text-white text-4xl sm:text-5xl md:text-7xl font-extrabold leading-tight tracking-tight">
+                    Ideas that inspire.
+                    <span class="text-blue-300">Knowledge that moves you forward.</span>
+                </h1>
+
+                <p class="text-slate-300 text-base md:text-lg leading-8 mt-8 max-w-2xl">
+                    Welcome to Jhay's Blog, a place for exploring technology,
+                    understanding new ideas, and discovering insights that
+                    help you grow in the digital world.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 mt-10">
+
+                    <a href="#blog"
+                       class="inline-flex items-center justify-center gap-3 bg-white text-[#101D36] px-8 py-4 rounded-xl font-bold hover:bg-blue-100 transition">
+                        Explore articles
+
+                        <span>→</span>
+                    </a>
+
+                    <a href="{% url 'register' %}"
+                       class="inline-flex items-center justify-center gap-3 border border-white/30 text-white px-8 py-4 rounded-xl font-bold hover:bg-white/10 transition">
+                        Join the community
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="grid grid-cols-3 gap-5 max-w-xl mt-20 border-t border-white/15 pt-8">
+
+                <div>
+                    <h3 class="text-white text-2xl md:text-3xl font-extrabold">Ideas</h3>
+                    <p class="text-slate-400 text-xs mt-2">Worth sharing</p>
+                </div>
+
+                <div>
+                    <h3 class="text-white text-2xl md:text-3xl font-extrabold">Learn</h3>
+                    <p class="text-slate-400 text-xs mt-2">Every day</p>
+                </div>
+
+                <div>
+                    <h3 class="text-white text-2xl md:text-3xl font-extrabold">Grow</h3>
+                    <p class="text-slate-400 text-xs mt-2">With knowledge</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="absolute right-[-100px] bottom-[-150px] w-96 h-96 rounded-full border border-white/10"></div>
+        <div class="absolute right-[-40px] bottom-[-90px] w-72 h-72 rounded-full border border-white/10"></div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- AUTHENTICATED DASHBOARD -->
+    {% if user.is_authenticated %}
+
+    <section class="bg-[#F5F7FB] border-b border-slate-100">
+
+        <div class="max-w-7xl mx-auto px-5 md:px-8 py-12">
+
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+
+                <div>
+                    <p class="text-[#315B9A] text-xs font-bold uppercase tracking-[0.2em] mb-3">
+                        Your reading space
+                    </p>
+
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-[#101D36]">
+                        Welcome back, {{ user.username }}.
+                    </h1>
+
+                    <p class="text-slate-500 mt-3 leading-7">
+                        Discover new ideas and continue exploring articles from Jhay's Blog.
+                    </p>
+                </div>
+
+                <div class="dashboard-card border border-slate-200 rounded-2xl p-6 flex items-center gap-5 min-w-0 lg:min-w-[300px]">
+
+                    <div class="w-14 h-14 shrink-0 rounded-2xl bg-[#E8EFFA] flex items-center justify-center">
+                        <span class="text-2xl font-extrabold text-[#315B9A]">
+                            {{ user.username|first|upper }}
+                        </span>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">
+                            Account
+                        </p>
+
+                        <h3 class="font-bold text-[#101D36] mt-1">
+                            {{ user.username }}
+                        </h3>
+
+                        <div class="flex items-center gap-2 mt-2">
+                            <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+
+                            <span class="text-xs font-semibold text-green-600">
+                                Active Member
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- TOPIC NAVIGATION FOR VISITORS -->
+    {% if not user.is_authenticated %}
+
+    <section class="bg-white border-b border-slate-100">
+
+        <div class="max-w-7xl mx-auto px-5 md:px-8 py-6">
+
+            <div class="flex flex-wrap items-center gap-3">
+
+                <span class="text-xs uppercase tracking-widest font-bold text-slate-400 mr-2">
+                    Explore topics
+                </span>
+
+                <a href="#blog" class="topic-item border border-slate-200 px-5 py-2.5 rounded-full text-sm font-semibold">
+                    Technology
+                </a>
+
+                <a href="#blog" class="topic-item border border-slate-200 px-5 py-2.5 rounded-full text-sm font-semibold">
+                    Web Development
+                </a>
+
+                <a href="#blog" class="topic-item border border-slate-200 px-5 py-2.5 rounded-full text-sm font-semibold">
+                    Programming
+                </a>
+
+                <a href="#blog" class="topic-item border border-slate-200 px-5 py-2.5 rounded-full text-sm font-semibold">
+                    Digital Innovation
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- BLOG SECTION -->
+    <section id="blog" class="py-20 md:py-24 bg-[#F5F7FB]">
+
+        <div class="max-w-7xl mx-auto px-5 md:px-8">
+
+            <!-- VISITOR BLOG HEADING AND SEARCH -->
+            {% if not user.is_authenticated %}
+
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-12">
+
+                <div>
+                    <p class="text-[#315B9A] font-bold text-xs uppercase tracking-[0.2em] mb-3">
+                        The latest from our blog
+                    </p>
+
+                    <h2 class="text-3xl md:text-5xl font-extrabold text-[#101D36]">
+                        Ideas worth exploring.
+                    </h2>
+
+                    <p class="text-slate-500 mt-4 max-w-xl leading-7">
+                        Explore articles, insights and ideas about technology and development.
+                    </p>
+                </div>
+
+                <form id="blog-search-form" class="w-full lg:max-w-sm relative">
+
+                    <input
+                        id="blog-search-input"
+                        type="search"
+                        name="q"
+                        placeholder="Search articles..."
+                        class="search-input w-full bg-white border border-slate-200 rounded-xl py-4 pl-5 pr-12"
+                    >
+
+                    <button type="submit"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-[#315B9A]"
+                            aria-label="Search articles">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- ARTICLE GRID -->
+            <div id="js-blog-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+
+                <!-- AUTHENTICATED USERS: SHOW ALL ARTICLES -->
+                {% if user.is_authenticated %}
+
+                    {% for article in articles %}
+
+                    <article class="blog-card bg-white rounded-2xl border border-slate-100 overflow-hidden">
+
+                        <div class="h-2 bg-[#315B9A]"></div>
+
+                        <div class="p-7">
+
+                            <div class="flex items-center justify-between mb-6">
+
+                                <span class="text-xs font-bold tracking-[0.18em] text-[#315B9A] uppercase">
+                                    Article
+                                </span>
+
+                                <span class="text-sm font-semibold text-slate-300">
+                                    {{ forloop.counter|stringformat:"02d" }}
+                                </span>
+
+                            </div>
+
+                            <h3 class="text-xl font-extrabold text-[#101D36] leading-snug mb-4">
+                                {{ article.title }}
+                            </h3>
+
+                            <p class="text-slate-500 text-sm leading-7 mb-7">
+                                {{ article.content|truncatewords:25 }}
+                            </p>
+
+                            <div class="flex items-center justify-between border-t border-slate-100 pt-5">
+
+                                <span class="text-xs text-slate-400 font-medium">
+                                    {{ article.date_published|date:"M d, Y" }}
+                                </span>
+
+                                <a href="{% url 'article_details' article.slug %}"
+                                   class="text-sm font-bold text-[#315B9A] hover:text-[#101D36] transition">
+                                    Read article →
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                    {% empty %}
+
+                    <div class="col-span-full text-center py-20 bg-white rounded-2xl border border-slate-100">
+
+                        <div class="w-16 h-16 rounded-2xl bg-[#E8EFFA] flex items-center justify-center mx-auto mb-5">
+                            <span class="text-2xl">✍️</span>
+                        </div>
+
+                        <h3 class="text-xl font-bold text-[#101D36]">
+                            No articles available yet.
+                        </h3>
+
+                        <p class="text-slate-500 mt-2">
+                            New articles will appear here when they are published.
+                        </p>
+
+                    </div>
+
+                    {% endfor %}
+
+
+                <!-- VISITORS: SHOW ONLY THREE ARTICLES -->
+                {% else %}
+
+                    {% for article in articles|slice:":3" %}
+
+                    <article class="blog-card bg-white rounded-2xl border border-slate-100 overflow-hidden">
+
+                        <div class="h-2 bg-[#315B9A]"></div>
+
+                        <div class="p-7">
+
+                            <div class="flex items-center justify-between mb-6">
+
+                                <span class="text-xs font-bold tracking-[0.18em] text-[#315B9A] uppercase">
+                                    Article
+                                </span>
+
+                                <span class="text-sm font-semibold text-slate-300">
+                                    {{ forloop.counter|stringformat:"02d" }}
+                                </span>
+
+                            </div>
+
+                            <h3 class="text-xl font-extrabold text-[#101D36] leading-snug mb-4">
+                                {{ article.title }}
+                            </h3>
+
+                            <p class="text-slate-500 text-sm leading-7 mb-7">
+                                {{ article.content|truncatewords:25 }}
+                            </p>
+
+                            <div class="flex items-center justify-between border-t border-slate-100 pt-5">
+
+                                <span class="text-xs text-slate-400 font-medium">
+                                    {{ article.date_published|date:"M d, Y" }}
+                                </span>
+
+                                <a href="{% url 'login' %}"
+                                   class="text-sm font-bold text-[#315B9A] hover:text-[#101D36] transition">
+                                    Read article →
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                    {% empty %}
+
+                    <div class="col-span-full text-center py-20 bg-white rounded-2xl border border-slate-100">
+
+                        <div class="w-16 h-16 rounded-2xl bg-[#E8EFFA] flex items-center justify-center mx-auto mb-5">
+                            <span class="text-2xl">✍️</span>
+                        </div>
+
+                        <h3 class="text-xl font-bold text-[#101D36]">
+                            No articles available yet.
+                        </h3>
+
+                        <p class="text-slate-500 mt-2">
+                            New articles will appear here when they are published.
+                        </p>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- SEARCH EMPTY STATE -->
+            <div id="no-results" class="hidden text-center py-16">
+
+                <h3 class="text-xl font-bold text-[#101D36]">
+                    No matching articles found.
+                </h3>
+
+                <p class="text-slate-500 mt-2">
+                    Try searching with a different keyword.
+                </p>
+
+            </div>
+
+
+            <!-- VISITOR DISCOVER MORE BUTTON -->
+            {% if not user.is_authenticated %}
+
+            <div class="text-center mt-14">
+
+                <a href="{% url 'register' %}"
+                   class="inline-flex items-center justify-center gap-3 bg-[#101D36] text-white px-8 py-4 rounded-xl font-bold hover:bg-[#315B9A] transition">
+
+                    Discover more articles
+
+                    <span>→</span>
+
+                </a>
+
+                <p class="text-xs text-slate-400 mt-4">
+                    Create an account to explore all our articles.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT SECTION: VISITORS ONLY -->
+    {% if not user.is_authenticated %}
+
+    <section id="about" class="py-24 bg-white">
+
+        <div class="max-w-7xl mx-auto px-5 md:px-8">
+
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+                <div>
+
+                    <p class="text-[#315B9A] font-bold text-xs uppercase tracking-[0.2em] mb-4">
+                        About Jhay's Blog
+                    </p>
+
+                    <h2 class="text-3xl md:text-5xl font-extrabold text-[#101D36] leading-tight">
+                        A place for curious minds and growing ideas.
+                    </h2>
+
+                    <p class="text-slate-500 leading-8 mt-7">
+                        Jhay's Blog is a space dedicated to sharing knowledge,
+                        exploring technology and making complex ideas easier
+                        to understand.
+                    </p>
+
+                    <p class="text-slate-500 leading-8 mt-4">
+                        Whether you are just starting your journey in technology
+                        or looking to expand your understanding, there is always
+                        something new to discover.
+                    </p>
+
+                    <a href="{% url 'register' %}"
+                       class="inline-flex items-center gap-3 text-[#315B9A] font-bold mt-8 hover:gap-5 transition-all">
+                        Become part of the community →
+                    </a>
+
+                </div>
+
+                <div class="relative">
+
+                    <div class="bg-[#101D36] rounded-3xl p-9 md:p-12 relative overflow-hidden">
+
+                        <div class="absolute right-[-50px] top-[-50px] w-52 h-52 rounded-full border border-white/10"></div>
+                        <div class="absolute right-[-20px] top-[-20px] w-36 h-36 rounded-full border border-white/10"></div>
+
+                        <div class="relative z-10">
+
+                            <div class="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-8">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"
+                                     viewBox="0 0 24 24" fill="none" stroke="#93C5FD"
+                                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 20h9"></path>
+                                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                                </svg>
+                            </div>
+
+                            <h3 class="text-white text-3xl font-extrabold">
+                                Learn something new.
+                            </h3>
+
+                            <p class="text-slate-300 leading-8 mt-5">
+                                Every article is an opportunity to discover a
+                                new perspective, learn a useful concept, or
+                                understand the world of technology a little better.
+                            </p>
+
+                            <div class="w-16 h-1 bg-blue-400 rounded-full mt-9"></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- VISITOR CTA -->
+    <section class="py-20 bg-[#F5F7FB]">
+
+        <div class="max-w-5xl mx-auto px-5 md:px-8">
+
+            <div class="bg-[#101D36] rounded-3xl px-7 py-14 md:px-14 md:py-16 text-center relative overflow-hidden">
+
+                <div class="absolute top-[-100px] right-[-70px] w-64 h-64 border border-white/10 rounded-full"></div>
+                <div class="absolute bottom-[-130px] left-[-60px] w-72 h-72 border border-white/10 rounded-full"></div>
+
+                <div class="relative z-10">
+
+                    <p class="text-blue-300 text-xs font-bold uppercase tracking-[0.2em] mb-5">
+                        Your next discovery starts here
+                    </p>
+
+                    <h2 class="text-white text-3xl md:text-5xl font-extrabold leading-tight">
+                        Don't just read.
+                        <span class="text-blue-300">Grow with us.</span>
+                    </h2>
+
+                    <p class="text-slate-300 leading-8 max-w-2xl mx-auto mt-6">
+                        Join Jhay's Blog and unlock access to our growing collection
+                        of articles, insights and ideas.
+                    </p>
+
+                    <a href="{% url 'register' %}"
+                       class="inline-flex items-center gap-3 bg-white text-[#101D36] px-8 py-4 rounded-xl font-bold mt-9 hover:bg-blue-100 transition">
+                        Create your account →
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- FOOTER -->
+    <footer class="bg-[#0B1529] text-white">
+
+        <div class="max-w-7xl mx-auto px-5 md:px-8 pt-16 pb-8">
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 pb-14 border-b border-white/10">
+
+                <!-- BRAND -->
+                <div class="lg:col-span-2">
+
+                    <a href="{% url 'index' %}" class="inline-flex items-center gap-2">
+
+                        <div class="w-10 h-10 rounded-xl bg-[#315B9A] flex items-center justify-center">
+                            <span class="font-extrabold text-xl">J</span>
+                        </div>
+
+                        <span class="font-extrabold text-xl">
+                            Jhay's<span class="text-blue-400">Blog.</span>
+                        </span>
+
+                    </a>
+
+                    <p class="text-slate-400 text-sm leading-8 max-w-md mt-6">
+                        Exploring technology, sharing knowledge and discovering
+                        ideas that inspire growth in the digital world.
+                    </p>
+
+                </div>
+
+
+                <!-- QUICK LINKS -->
+                <div>
+
+                    <h3 class="font-bold text-sm mb-6">
+                        Quick links
+                    </h3>
+
+                    <div class="flex flex-col gap-4 text-sm text-slate-400">
+
+                        <a href="{% url 'index' %}" class="hover:text-white transition">
+                            Home
+                        </a>
+
+                        <a href="{% url 'index' %}#blog" class="hover:text-white transition">
+                            Articles
+                        </a>
+
+                        {% if not user.is_authenticated %}
+                        <a href="{% url 'index' %}#about" class="hover:text-white transition">
+                            About us
+                        </a>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACCOUNT -->
+                <div>
+
+                    <h3 class="font-bold text-sm mb-6">
+                        Your account
+                    </h3>
+
+                    <div class="flex flex-col gap-4 text-sm text-slate-400">
+
+                        {% if user.is_authenticated %}
+
+                        <a href="{% url 'index' %}#blog" class="hover:text-white transition">
+                            Read articles
+                        </a>
+
+                        <form method="POST" action="{% url 'logout' %}">
+                            {% csrf_token %}
+
+                            <button type="submit" class="hover:text-white transition">
+                                Logout
+                            </button>
+                        </form>
+
+                        {% else %}
+
+                        <a href="{% url 'login' %}" class="hover:text-white transition">
+                            Sign in
+                        </a>
+
+                        <a href="{% url 'register' %}" class="hover:text-white transition">
+                            Create an account
+                        </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- COPYRIGHT -->
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 pt-8">
+
+                <p class="text-xs text-slate-500">
+                    © {% now "Y" %} Jhay's Blog. All rights reserved.
+                </p>
+
+                <p class="text-xs text-slate-500">
+                    Built for curious minds.
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- BACK TO TOP -->
+    <button id="back-to-top"
+            class="fixed bottom-6 right-6 w-12 h-12 rounded-xl bg-[#315B9A] text-white shadow-xl flex items-center justify-center opacity-0 invisible transition-all z-40"
+            aria-label="Back to top">
+
+        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m18 15-6-6-6 6"></path>
+        </svg>
+
+    </button>
+
+
+    <!-- EXTERNAL JAVASCRIPT -->
+    <script src="{% static 'blogSiteApp/scripts.js' %}"></script>
+
+</body>
+</html>
