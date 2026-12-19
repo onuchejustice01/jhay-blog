@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User, auth
 from django.contrib import messages
 from .models import Article
+from django.db.models import Q
 
 # Create your views here.
 def index(request):
@@ -66,4 +67,20 @@ def article_details(request, slug):
 
     return render(request, 'article_details.html', {
         'article': article
+    })
+
+
+
+def search(request):
+    query = request.GET.get('q', '').strip()
+
+    articles = Article.objects.none()
+
+    if query:
+        articles = Article.objects.filter(
+    title__icontains=query
+).order_by('-date_published')
+    return render(request, 'search.html', {
+        'articles': articles,
+        'query': query
     })

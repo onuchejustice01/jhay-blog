@@ -176,7 +176,8 @@
             <div class="hidden lg:flex items-center gap-5">
 
                 <!-- AUTHENTICATED SEARCH -->
-                <form id="blog-search-form" class="relative w-72">
+                <form id="blog-search-form" class="relative w-72" action="{%url 'search'%}" method="get">
+                    {% csrf_token%}
                     <input
                         id="blog-search-input"
                         type="search"
@@ -248,31 +249,7 @@
 
             {% endif %}
 
-            <!-- MOBILE MENU BUTTON -->
-            {% if not user.is_authenticated %}
-            <button id="mobile-menu-button"
-                    class="lg:hidden w-11 h-11 flex items-center justify-center rounded-xl bg-[#F5F7FB]"
-                    aria-label="Open navigation menu">
-
-                <svg id="menu-icon" xmlns="http://www.w3.org/2000/svg"
-                     width="23" height="23" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round">
-                    <path d="M4 6h16"></path>
-                    <path d="M4 12h16"></path>
-                    <path d="M4 18h16"></path>
-                </svg>
-
-                <svg id="close-icon" class="hidden" xmlns="http://www.w3.org/2000/svg"
-                     width="23" height="23" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round">
-                    <path d="m18 6-12 12"></path>
-                    <path d="m6 6 12 12"></path>
-                </svg>
-
-            </button>
-            {% endif %}
+    
 
         </nav>
 

@@ -1,0 +1,410 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explore search results on Jhay's Blog.">
+
+    <title>Search Results | Jhay's Blog</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['DM Sans', 'sans-serif'],
+                        heading: ['Manrope', 'sans-serif']
+                    },
+                    colors: {
+                        navy: '#101D36',
+                        blue: '#315B9A',
+                        accent: '#4779CB',
+                        pale: '#F5F7FB',
+                        muted: '#758197'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: #315B9A;
+            color: white;
+        }
+
+        .search-card {
+            transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+        }
+
+        .search-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 45px rgba(16, 29, 54, .08);
+            border-color: #C6D6EF;
+        }
+
+        .search-button {
+            transition: background .3s ease, transform .3s ease;
+        }
+
+        .search-button:hover {
+            background: #244675;
+        }
+
+        .search-button:active {
+            transform: scale(.97);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+
+<body class="bg-pale font-sans text-navy antialiased">
+
+    <!-- HEADER -->
+
+    <header class="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur-xl">
+
+        <nav class="mx-auto flex w-[92%] max-w-[1350px] items-center justify-between py-5">
+
+            <a href="{% url 'index' %}" class="font-heading text-2xl font-extrabold tracking-tight text-navy">
+                Jhay's<span class="text-blue">Blog.</span>
+            </a>
+
+            <a href="{% url 'index' %}" class="flex items-center gap-2 text-sm font-bold text-navy transition hover:text-blue">
+                <span>←</span>
+                Back to home
+            </a>
+
+        </nav>
+
+    </header>
+
+
+    <main>
+
+        <!-- SEARCH HERO -->
+
+        <section class="relative overflow-hidden bg-navy">
+
+            <div class="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-blue/20 blur-3xl"></div>
+            <div class="absolute -bottom-32 left-10 h-72 w-72 rounded-full bg-accent/10 blur-3xl"></div>
+
+            <div class="relative z-10 mx-auto w-[92%] max-w-[1100px] py-20 text-center sm:py-24">
+
+                <p class="mb-5 text-xs font-extrabold uppercase tracking-[3px] text-blue-300">
+                    Explore our knowledge library
+                </p>
+
+                <h1 class="font-heading text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
+                    Results for this search.
+                </h1>
+
+                <p class="mx-auto mt-6 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
+                    Discover articles, explore new ideas and find the knowledge you're looking for.
+                </p>
+
+
+                <!-- SEARCH FORM -->
+
+                <form
+                    action="{% url 'search' %}"
+                    method="GET"
+                    class="mx-auto mt-10 flex w-full max-w-2xl flex-col gap-3 rounded-xl bg-white p-2 shadow-2xl shadow-black/20 sm:flex-row sm:items-center"
+                >
+
+                    <div class="relative flex-1">
+
+                        <svg
+                            class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="21"
+                            height="21"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                        >
+                            <circle cx="11" cy="11" r="7"/>
+                            <path stroke-linecap="round" d="m16 16 4 4"/>
+                        </svg>
+
+                        <input
+                            type="search"
+                            name="q"
+                            value="{{ query }}"
+                            placeholder="Search articles..."
+                            aria-label="Search articles"
+                            required
+                            class="h-12 w-full rounded-lg bg-transparent pl-12 pr-4 text-sm text-navy outline-none placeholder:text-slate-400"
+                        >
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="search-button flex h-12 items-center justify-center gap-3 rounded-lg bg-blue px-8 text-sm font-bold text-white"
+                    >
+                        Search
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+        <!-- SEARCH RESULTS -->
+
+        <section class="min-h-[450px] py-16 sm:py-20">
+
+            <div class="mx-auto w-[92%] max-w-[1200px]">
+
+                <!-- RESULTS HEADING -->
+
+                <div class="mb-10 flex flex-col gap-4 border-b border-slate-200 pb-7 sm:flex-row sm:items-end sm:justify-between">
+
+                    <div>
+
+                        <p class="mb-3 text-xs font-extrabold uppercase tracking-[3px] text-accent">
+                            Search collection
+                        </p>
+
+                        <h2 class="font-heading text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
+                            Search results.
+                        </h2>
+
+                        <p class="mt-3 text-sm leading-7 text-muted">
+                            {% if articles %}
+                                We found {{ articles|length }} matching article{{ articles|length|pluralize }}.
+                            {% else %}
+                                Explore the results of your search below.
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+                    <a href="{% url 'index' %}" class="inline-flex items-center gap-2 text-sm font-bold text-blue transition hover:gap-3">
+                        Explore homepage →
+                    </a>
+
+                </div>
+
+
+                <!-- MATCHING ARTICLES -->
+
+                {% if articles %}
+
+                    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+
+                        {% for article in articles %}
+
+                            <article class="search-card flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+
+                                <div class="h-2 bg-blue"></div>
+
+                                <div class="flex flex-1 flex-col p-6 sm:p-7">
+
+                                    <div class="flex items-center justify-between gap-3">
+
+                                        <span class="text-[10px] font-extrabold uppercase tracking-[2px] text-blue">
+                                            Article
+                                        </span>
+
+                                        <span class="text-xs font-medium text-slate-400">
+                                            {{ article.date_published|date:"M j, Y" }}
+                                        </span>
+
+                                    </div>
+
+
+                                    <h3 class="mt-6 font-heading text-xl font-extrabold leading-8 text-navy">
+
+                                        {% if user.is_authenticated %}
+
+                                            <a href="{% url 'article_details' article.slug %}" class="transition hover:text-blue">
+                                                {{ article.title }}
+                                            </a>
+
+                                        {% else %}
+
+                                            <a href="{% url 'login' %}" class="transition hover:text-blue">
+                                                {{ article.title }}
+                                            </a>
+
+                                        {% endif %}
+
+                                    </h3>
+
+
+                                    <p class="mt-4 flex-1 text-sm leading-7 text-slate-500">
+                                        {{ article.content|striptags|truncatewords:35 }}
+                                    </p>
+
+
+                                    <div class="mt-7 flex items-center justify-between border-t border-slate-100 pt-5">
+
+                                        <span class="text-xs font-semibold text-slate-400">
+                                            Jhay's Blog
+                                        </span>
+
+                                        {% if user.is_authenticated %}
+
+                                            <a href="{% url 'article_details' article.slug %}" class="inline-flex items-center gap-2 text-sm font-bold text-blue transition hover:gap-3">
+                                                Read article →
+                                            </a>
+
+                                        {% else %}
+
+                                            <a href="{% url 'login' %}" class="inline-flex items-center gap-2 text-sm font-bold text-blue transition hover:gap-3">
+                                                Login to read →
+                                            </a>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                {% else %}
+
+                    <!-- EMPTY SEARCH STATE -->
+
+                    <div class="mx-auto max-w-2xl py-16 text-center sm:py-20">
+
+                        <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-blue/10">
+
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="38"
+                                height="38"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="#315B9A"
+                                stroke-width="1.5"
+                            >
+                                <circle cx="11" cy="11" r="7"/>
+                                <path stroke-linecap="round" d="m16 16 4 4"/>
+                                <path stroke-linecap="round" d="M8.5 11h5"/>
+                            </svg>
+
+                        </div>
+
+                        {% if query %}
+
+                            <h3 class="mt-7 font-heading text-2xl font-extrabold text-navy">
+                                No articles found.
+                            </h3>
+
+                            <p class="mx-auto mt-4 max-w-md text-sm leading-7 text-slate-500">
+                                We couldn't find any articles matching "{{ query }}". Try another keyword or use a different search phrase.
+                            </p>
+
+                        {% else %}
+
+                            <h3 class="mt-7 font-heading text-2xl font-extrabold text-navy">
+                                What would you like to explore?
+                            </h3>
+
+                            <p class="mx-auto mt-4 max-w-md text-sm leading-7 text-slate-500">
+                                Enter a keyword in the search box above to discover articles from Jhay's Blog.
+                            </p>
+
+                        {% endif %}
+
+                        <a href="{% url 'index' %}" class="mt-8 inline-flex items-center gap-3 rounded-lg bg-navy px-7 py-4 text-sm font-bold text-white transition hover:bg-blue">
+                            Return to homepage
+                            <span>→</span>
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="bg-[#0B1529] text-white">
+
+        <div class="mx-auto w-[92%] max-w-[1200px] pt-14 pb-8">
+
+            <div class="flex flex-col gap-8 border-b border-white/10 pb-10 sm:flex-row sm:items-center sm:justify-between">
+
+                <div>
+
+                    <a href="{% url 'index' %}" class="font-heading text-2xl font-extrabold tracking-tight">
+                        Jhay's<span class="text-blue-300">Blog.</span>
+                    </a>
+
+                    <p class="mt-4 max-w-sm text-sm leading-7 text-slate-400">
+                        A space for exploring technology, understanding new ideas and building the knowledge to shape tomorrow.
+                    </p>
+
+                </div>
+
+                <a href="{% url 'index' %}" class="inline-flex items-center gap-2 text-sm font-bold text-slate-300 transition hover:text-white">
+                    Back to homepage →
+                </a>
+
+            </div>
+
+            <div class="flex flex-col justify-between gap-4 pt-7 text-xs text-slate-500 sm:flex-row sm:items-center">
+
+                <p>
+                    © 2026 Jhay's Blog. All rights reserved.
+                </p>
+
+                <p class="font-semibold tracking-wide">
+                    LEARN. EXPLORE. BUILD.
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>
