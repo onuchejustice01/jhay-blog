@@ -28,11 +28,11 @@ SECRET_KEY = 'django-insecure-fk$who4g13l)nem*lkajnpn8aw5xqs9^-a_l*p)ktg@yu&35kz
 DEBUG = True
 
 ALLOWED_HOSTS = [
-     'jhay-blog-bovb.vercel.app',
+    'jhay-blog.vercel.app',
+    'jhay-blog-bovb.vercel.app',
     'localhost',
     '127.0.0.1',
 ]
-
 
 # Application definition
 
