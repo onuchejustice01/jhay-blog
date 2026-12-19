@@ -10,121 +10,98 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Hide loader after 5 seconds
-    setTimeout(hideLoader, 5000);
+    if (pageLoader) {
+        window.addEventListener('load', hideLoader);
+        window.addEventListener('pageshow', hideLoader);
 
-    // Hide loader when the page finishes loading
-    window.addEventListener('load', hideLoader);
+        if (document.readyState === 'complete') {
+            hideLoader();
+        }
+    }
 
-    // Hide loader when returning to the page
-    window.addEventListener('pageshow', hideLoader);
 
-
-    // 2. MOBILE NAVIGATION AND SEARCH
+    // 2. MOBILE NAVIGATION
     const mobileMenu = document.querySelector('#mobile-menu');
     const mobileMenuButton = document.querySelector('#mobile-menu-button');
     const openIcon = document.querySelector('#menu-icon');
     const closeIcon = document.querySelector('#close-icon');
 
-    const mobileSearchButton = document.querySelector('#mobile-search-button');
-    const mobileSearchPanel = document.querySelector('#mobile-search-panel');
-    const mobileSearchInput = document.querySelector('#mobile-search-input');
-
-    // Close mobile navigation
-    function closeMobileMenu() {
-
+    function openMobileMenu() {
         if (!mobileMenu || !mobileMenuButton) return;
 
+        mobileMenu.classList.remove('hidden');
+        mobileMenu.classList.remove('menu-closed');
+        mobileMenu.classList.add('menu-open');
+
+        mobileMenuButton.setAttribute('aria-expanded', 'true');
+        mobileMenuButton.setAttribute('aria-label', 'Close navigation menu');
+
+        if (openIcon) {
+            openIcon.classList.add('hidden');
+        }
+
+        if (closeIcon) {
+            closeIcon.classList.remove('hidden');
+        }
+    }
+
+    function closeMobileMenu() {
+        if (!mobileMenu || !mobileMenuButton) return;
+
+        mobileMenu.classList.remove('menu-open');
+        mobileMenu.classList.add('menu-closed');
         mobileMenu.classList.add('hidden');
 
         mobileMenuButton.setAttribute('aria-expanded', 'false');
+        mobileMenuButton.setAttribute('aria-label', 'Open navigation menu');
 
-        openIcon?.classList.remove('hidden');
-        closeIcon?.classList.add('hidden');
+        if (openIcon) {
+            openIcon.classList.remove('hidden');
+        }
 
+        if (closeIcon) {
+            closeIcon.classList.add('hidden');
+        }
     }
 
-    // Toggle mobile navigation
     if (mobileMenu && mobileMenuButton) {
 
-        mobileMenuButton.addEventListener('click', function () {
+        mobileMenuButton.addEventListener('click', function (event) {
+            event.stopPropagation();
 
-            const isOpen = mobileMenu.classList.toggle('hidden') === false;
+            const isExpanded =
+                mobileMenuButton.getAttribute('aria-expanded') === 'true';
 
-            mobileMenuButton.setAttribute('aria-expanded', isOpen);
-
-            openIcon?.classList.toggle('hidden', isOpen);
-            closeIcon?.classList.toggle('hidden', !isOpen);
-
-        });
-
-        // Close menu when a navigation link is clicked
-        mobileMenu.querySelectorAll('a').forEach(function (link) {
-
-            link.addEventListener('click', closeMobileMenu);
-
-        });
-
-    }
-
-    // Toggle mobile search
-    if (mobileSearchButton && mobileSearchPanel) {
-
-        mobileSearchButton.addEventListener('click', function () {
-
-            const isOpen = mobileSearchPanel.classList.toggle('hidden') === false;
-
-            mobileSearchButton.setAttribute('aria-expanded', isOpen);
-
-            if (isOpen && mobileSearchInput) {
-                mobileSearchInput.focus();
+            if (isExpanded) {
+                closeMobileMenu();
+            } else {
+                openMobileMenu();
             }
+        });
 
+        // Close the menu after selecting a navigation link.
+        mobileMenu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', closeMobileMenu);
+        });
+
+        // Close the menu when clicking outside it.
+        document.addEventListener('click', function (event) {
+            if (
+                !mobileMenu.contains(event.target) &&
+                !mobileMenuButton.contains(event.target)
+            ) {
+                closeMobileMenu();
+            }
+        });
+
+        // Close the menu when moving to desktop screen size.
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 1024) {
+                closeMobileMenu();
+            }
         });
 
     }
-
-    // Close menu and search when clicking outside
-    document.addEventListener('click', function (event) {
-
-        if (
-            mobileMenu &&
-            mobileMenuButton &&
-            !mobileMenu.contains(event.target) &&
-            !mobileMenuButton.contains(event.target)
-        ) {
-            closeMobileMenu();
-        }
-
-        if (
-            mobileSearchPanel &&
-            mobileSearchButton &&
-            !mobileSearchPanel.contains(event.target) &&
-            !mobileSearchButton.contains(event.target)
-        ) {
-
-            mobileSearchPanel.classList.add('hidden');
-
-            mobileSearchButton.setAttribute('aria-expanded', 'false');
-
-        }
-
-    });
-
-    // Close mobile controls when switching to desktop
-    window.addEventListener('resize', function () {
-
-        if (window.innerWidth >= 1024) {
-
-            closeMobileMenu();
-
-            mobileSearchPanel?.classList.add('hidden');
-
-            mobileSearchButton?.setAttribute('aria-expanded', 'false');
-
-        }
-
-    });
 
 
     // 3. SCROLL REVEAL ANIMATIONS
@@ -132,36 +109,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if ('IntersectionObserver' in window) {
 
-        const revealObserver = new IntersectionObserver(function (entries, observer) {
+        const revealObserver = new IntersectionObserver(
+            function (entries, observer) {
 
-            entries.forEach(function (entry) {
+                entries.forEach(function (entry) {
 
-                if (entry.isIntersecting) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('show');
+                        observer.unobserve(entry.target);
+                    }
 
-                    entry.target.classList.add('show');
+                });
 
-                    observer.unobserve(entry.target);
-
-                }
-
-            });
-
-        }, {
-            threshold: 0.12
-        });
+            },
+            {
+                threshold: 0.12
+            }
+        );
 
         revealElements.forEach(function (element) {
-
             revealObserver.observe(element);
-
         });
 
     } else {
 
         revealElements.forEach(function (element) {
-
             element.classList.add('show');
-
         });
 
     }
@@ -172,23 +145,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (backToTop) {
 
-        window.addEventListener('scroll', function () {
-
+        function toggleBackToTop() {
             const shouldShow = window.scrollY > 500;
 
-            backToTop.classList.toggle('hidden', !shouldShow);
+            backToTop.classList.toggle('opacity-0', !shouldShow);
+            backToTop.classList.toggle('invisible', !shouldShow);
+            backToTop.classList.toggle('opacity-100', shouldShow);
+            backToTop.classList.toggle('visible', shouldShow);
+        }
 
-            backToTop.classList.toggle('flex', shouldShow);
+        window.addEventListener('scroll', toggleBackToTop);
 
-        });
+        toggleBackToTop();
 
         backToTop.addEventListener('click', function () {
-
             window.scrollTo({
                 top: 0,
                 behavior: 'smooth'
             });
-
         });
 
     }
@@ -208,19 +182,16 @@ document.addEventListener('DOMContentLoaded', function () {
             const target = document.querySelector(targetId);
 
             if (target) {
-
                 event.preventDefault();
 
                 target.scrollIntoView({
                     behavior: 'smooth',
                     block: 'start'
                 });
-
             }
 
         });
 
     });
-
 
 });
