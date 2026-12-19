@@ -13,34 +13,39 @@ document.addEventListener('DOMContentLoaded', function () {
     // Hide loader after 5 seconds
     setTimeout(hideLoader, 5000);
 
-    // Also hide loader when the page finishes loading
+    // Hide loader when the page finishes loading
     window.addEventListener('load', hideLoader);
 
     // Hide loader when returning to the page
     window.addEventListener('pageshow', hideLoader);
 
 
-    // 2. MOBILE NAVIGATION
+    // 2. MOBILE NAVIGATION AND SEARCH
     const mobileMenu = document.querySelector('#mobile-menu');
     const mobileMenuButton = document.querySelector('#mobile-menu-button');
-    const openIcon = document.querySelector('#menu-open-icon');
-    const closeIcon = document.querySelector('#menu-close-icon');
+    const openIcon = document.querySelector('#menu-icon');
+    const closeIcon = document.querySelector('#close-icon');
 
+    const mobileSearchButton = document.querySelector('#mobile-search-button');
+    const mobileSearchPanel = document.querySelector('#mobile-search-panel');
+    const mobileSearchInput = document.querySelector('#mobile-search-input');
+
+    // Close mobile navigation
+    function closeMobileMenu() {
+
+        if (!mobileMenu || !mobileMenuButton) return;
+
+        mobileMenu.classList.add('hidden');
+
+        mobileMenuButton.setAttribute('aria-expanded', 'false');
+
+        openIcon?.classList.remove('hidden');
+        closeIcon?.classList.add('hidden');
+
+    }
+
+    // Toggle mobile navigation
     if (mobileMenu && mobileMenuButton) {
-
-        function closeMobileMenu() {
-            mobileMenu.classList.add('hidden');
-
-            mobileMenuButton.setAttribute('aria-expanded', 'false');
-
-            if (openIcon) {
-                openIcon.classList.remove('hidden');
-            }
-
-            if (closeIcon) {
-                closeIcon.classList.add('hidden');
-            }
-        }
 
         mobileMenuButton.addEventListener('click', function () {
 
@@ -48,43 +53,78 @@ document.addEventListener('DOMContentLoaded', function () {
 
             mobileMenuButton.setAttribute('aria-expanded', isOpen);
 
-            if (openIcon) {
-                openIcon.classList.toggle('hidden', isOpen);
-            }
-
-            if (closeIcon) {
-                closeIcon.classList.toggle('hidden', !isOpen);
-            }
+            openIcon?.classList.toggle('hidden', isOpen);
+            closeIcon?.classList.toggle('hidden', !isOpen);
 
         });
 
-        // Close menu when a link is clicked
+        // Close menu when a navigation link is clicked
         mobileMenu.querySelectorAll('a').forEach(function (link) {
+
             link.addEventListener('click', closeMobileMenu);
-        });
-
-        // Close menu when clicking outside
-        document.addEventListener('click', function (event) {
-
-            if (
-                !mobileMenu.contains(event.target) &&
-                !mobileMenuButton.contains(event.target)
-            ) {
-                closeMobileMenu();
-            }
 
         });
 
-        // Close menu when switching to desktop screen
-        window.addEventListener('resize', function () {
+    }
 
-            if (window.innerWidth >= 768) {
-                closeMobileMenu();
+    // Toggle mobile search
+    if (mobileSearchButton && mobileSearchPanel) {
+
+        mobileSearchButton.addEventListener('click', function () {
+
+            const isOpen = mobileSearchPanel.classList.toggle('hidden') === false;
+
+            mobileSearchButton.setAttribute('aria-expanded', isOpen);
+
+            if (isOpen && mobileSearchInput) {
+                mobileSearchInput.focus();
             }
 
         });
 
     }
+
+    // Close menu and search when clicking outside
+    document.addEventListener('click', function (event) {
+
+        if (
+            mobileMenu &&
+            mobileMenuButton &&
+            !mobileMenu.contains(event.target) &&
+            !mobileMenuButton.contains(event.target)
+        ) {
+            closeMobileMenu();
+        }
+
+        if (
+            mobileSearchPanel &&
+            mobileSearchButton &&
+            !mobileSearchPanel.contains(event.target) &&
+            !mobileSearchButton.contains(event.target)
+        ) {
+
+            mobileSearchPanel.classList.add('hidden');
+
+            mobileSearchButton.setAttribute('aria-expanded', 'false');
+
+        }
+
+    });
+
+    // Close mobile controls when switching to desktop
+    window.addEventListener('resize', function () {
+
+        if (window.innerWidth >= 1024) {
+
+            closeMobileMenu();
+
+            mobileSearchPanel?.classList.add('hidden');
+
+            mobileSearchButton?.setAttribute('aria-expanded', 'false');
+
+        }
+
+    });
 
 
     // 3. SCROLL REVEAL ANIMATIONS
@@ -97,8 +137,11 @@ document.addEventListener('DOMContentLoaded', function () {
             entries.forEach(function (entry) {
 
                 if (entry.isIntersecting) {
+
                     entry.target.classList.add('show');
+
                     observer.unobserve(entry.target);
+
                 }
 
             });
@@ -108,63 +151,23 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         revealElements.forEach(function (element) {
+
             revealObserver.observe(element);
+
         });
 
     } else {
 
         revealElements.forEach(function (element) {
+
             element.classList.add('show');
+
         });
 
     }
 
 
-    // 4. BLOG SEARCH
-    const searchForm = document.querySelector('#blog-search-form');
-    const searchInput = document.querySelector('#blog-search-input');
-    const blogCards = document.querySelectorAll('.blog-card');
-    const noResults = document.querySelector('#no-results');
-
-    if (searchForm && searchInput) {
-
-        function filterBlogs() {
-
-            const searchTerm = searchInput.value.trim().toLowerCase();
-
-            let visibleCount = 0;
-
-            blogCards.forEach(function (card) {
-
-                const content = card.textContent.toLowerCase();
-
-                const matches = content.includes(searchTerm);
-
-                card.classList.toggle('hidden', !matches);
-
-                if (matches) {
-                    visibleCount++;
-                }
-
-            });
-
-            if (noResults) {
-                noResults.classList.toggle('hidden', visibleCount > 0);
-            }
-
-        }
-
-        searchForm.addEventListener('submit', function (event) {
-            event.preventDefault();
-            filterBlogs();
-        });
-
-        searchInput.addEventListener('input', filterBlogs);
-
-    }
-
-
-    // 5. BACK TO TOP BUTTON
+    // 4. BACK TO TOP BUTTON
     const backToTop = document.querySelector('#back-to-top');
 
     if (backToTop) {
@@ -174,6 +177,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const shouldShow = window.scrollY > 500;
 
             backToTop.classList.toggle('hidden', !shouldShow);
+
             backToTop.classList.toggle('flex', shouldShow);
 
         });
@@ -190,7 +194,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // 6. SMOOTH SECTION NAVIGATION
+    // 5. SMOOTH SECTION NAVIGATION
     document.querySelectorAll('a[href^="#"]').forEach(function (link) {
 
         link.addEventListener('click', function (event) {

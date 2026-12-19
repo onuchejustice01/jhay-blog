@@ -150,69 +150,201 @@
 <body>
 
     <!-- NAVIGATION -->
-    <header class="w-full bg-white border-b border-slate-100 sticky top-0 z-50">
+    
+<header class="w-full bg-white border-b border-slate-100 sticky top-0 z-50 relative">
 
-        <nav class="max-w-7xl mx-auto px-5 md:px-8 h-20 flex items-center justify-between">
+    <nav class="max-w-7xl mx-auto px-5 md:px-8 h-20 flex items-center justify-between">
 
-            <!-- LOGO -->
-            <a href="{% url 'index' %}" class="flex items-center gap-2">
-                <div class="w-10 h-10 rounded-xl bg-[#101D36] flex items-center justify-center">
-                    <span class="text-white font-extrabold text-xl">J</span>
-                </div>
+        <!-- LOGO -->
+        <a href="{% url 'index' %}" class="flex items-center gap-2">
+            <div class="w-10 h-10 rounded-xl bg-[#101D36] flex items-center justify-center">
+                <span class="text-white font-extrabold text-xl">J</span>
+            </div>
 
-                <div>
-                    <span class="font-extrabold text-xl tracking-tight text-[#101D36]">
-                        Jhay's<span class="text-[#315B9A]">Blog.</span>
+            <div>
+                <span class="font-extrabold text-xl tracking-tight text-[#101D36]">
+                    Jhay's<span class="text-[#315B9A]">Blog.</span>
+                </span>
+                <p class="text-[9px] uppercase tracking-[0.25em] text-slate-400 font-bold">
+                    Technology & Ideas
+                </p>
+            </div>
+        </a>
+
+        <!-- DESKTOP NAVIGATION -->
+        {% if user.is_authenticated %}
+
+        <div class="hidden lg:flex items-center gap-5">
+
+            <form class="relative w-72" action="{% url 'search' %}" method="get">
+                <input
+                    type="search"
+                    name="q"
+                    placeholder="Search articles..."
+                    class="search-input w-full bg-[#F5F7FB] border border-slate-200 rounded-xl py-3 pl-4 pr-11 text-sm"
+                >
+
+                <button type="submit" class="absolute right-4 top-1/2 -translate-y-1/2 text-[#315B9A]">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </button>
+            </form>
+
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-[#E8EFFA] flex items-center justify-center">
+                    <span class="font-bold text-[#315B9A]">
+                        {{ user.username|first|upper }}
                     </span>
-                    <p class="text-[9px] uppercase tracking-[0.25em] text-slate-400 font-bold">
-                        Technology & Ideas
-                    </p>
                 </div>
+
+                <span class="font-semibold text-sm text-[#101D36]">
+                    {{ user.username }}
+                </span>
+            </div>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit"
+                    class="text-sm font-bold text-slate-500 hover:text-red-500 transition">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+        {% else %}
+
+        <div class="hidden lg:flex items-center gap-9">
+
+            <a href="{% url 'index' %}" class="nav-link text-sm font-semibold">Home</a>
+            <a href="#blog" class="nav-link text-sm font-semibold">Articles</a>
+            <a href="#about" class="nav-link text-sm font-semibold">About</a>
+
+            <a href="{% url 'login' %}"
+               class="text-sm font-bold text-[#101D36] hover:text-[#315B9A] transition">
+                Sign in
             </a>
 
-            <!-- DESKTOP NAVIGATION -->
+            <a href="{% url 'register' %}"
+               class="bg-[#101D36] text-white px-6 py-3 rounded-xl text-sm font-bold hover:bg-[#315B9A] transition">
+                Get started
+            </a>
+
+        </div>
+
+        {% endif %}
+
+        <!-- MOBILE CONTROLS -->
+        <div class="flex items-center gap-4 lg:hidden">
+
+            <!-- SEARCH BUTTON -->
+            <button
+                type="button"
+                id="mobile-search-button"
+                aria-label="Open search"
+                aria-expanded="false"
+                class="text-[#101D36]">
+
+                <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+            </button>
+
+            <!-- MENU BUTTON -->
+            <button
+                type="button"
+                id="mobile-menu-button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                class="text-[#101D36]">
+
+                <svg id="menu-icon" xmlns="http://www.w3.org/2000/svg"
+                     width="25" height="25" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="6" x2="20" y2="6"></line>
+                    <line x1="4" y1="12" x2="20" y2="12"></line>
+                    <line x1="4" y1="18" x2="20" y2="18"></line>
+                </svg>
+
+                <svg id="close-icon" class="hidden"
+                     xmlns="http://www.w3.org/2000/svg"
+                     width="25" height="25" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+
+            </button>
+
+        </div>
+
+    </nav>
+
+    <!-- MOBILE SEARCH PANEL -->
+    <div id="mobile-search-panel" class="hidden lg:hidden px-5 pb-5">
+
+        <form action="{% url 'search' %}" method="get" class="relative">
+            <input
+                id="mobile-search-input"
+                type="search"
+                name="q"
+                placeholder="Search articles..."
+                class="search-input w-full bg-[#F5F7FB] border border-slate-200 rounded-xl py-3 pl-4 pr-12 text-sm outline-none focus:border-[#315B9A]"
+            >
+
+            <button type="submit"
+                class="absolute right-4 top-1/2 -translate-y-1/2 text-[#315B9A]">
+
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+
+            </button>
+        </form>
+
+    </div>
+
+    <!-- MOBILE NAVIGATION MENU -->
+    <div id="mobile-menu"
+         class="hidden absolute top-20 left-0 w-full bg-white border-b border-slate-100 shadow-xl lg:hidden">
+
+        <div class="max-w-7xl mx-auto px-5 py-7 flex flex-col gap-6">
+
+            <a href="{% url 'index' %}" class="font-semibold text-[#101D36] mobile-menu-link">
+                Home
+            </a>
+
+            <a href="{% url 'index' %}#blog" class="font-semibold text-[#101D36] mobile-menu-link">
+                Articles
+            </a>
+
+            <a href="{% url 'index' %}#about" class="font-semibold text-[#101D36] mobile-menu-link">
+                About
+            </a>
+
             {% if user.is_authenticated %}
 
-            <div class="hidden lg:flex items-center gap-5">
+            <div class="border-t border-slate-100 pt-5 flex flex-col gap-4">
 
-                <!-- AUTHENTICATED SEARCH -->
-                <form id="blog-search-form" class="relative w-72" action="{%url 'search'%}" method="get">
-                    {% csrf_token%}
-                    <input
-                        id="blog-search-input"
-                        type="search"
-                        name="q"
-                        placeholder="Search articles..."
-                        class="search-input w-full bg-[#F5F7FB] border border-slate-200 rounded-xl py-3 pl-4 pr-11 text-sm"
-                    >
-
-                    <button type="submit" class="absolute right-4 top-1/2 -translate-y-1/2 text-[#315B9A]">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19"
-                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <path d="m21 21-4.35-4.35"></path>
-                        </svg>
-                    </button>
-                </form>
-
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-[#E8EFFA] flex items-center justify-center">
-                        <span class="font-bold text-[#315B9A]">
-                            {{ user.username|first|upper }}
-                        </span>
-                    </div>
-
-                    <span class="font-semibold text-sm text-[#101D36]">
-                        {{ user.username }}
-                    </span>
-                </div>
+                <p class="font-semibold text-[#315B9A]">
+                    Welcome, {{ user.username }}
+                </p>
 
                 <form method="POST" action="{% url 'logout' %}">
                     {% csrf_token %}
-
-                    <button type="submit"
-                        class="text-sm font-bold text-slate-500 hover:text-red-500 transition">
+                    <button type="submit" class="font-bold text-red-500">
                         Logout
                     </button>
                 </form>
@@ -221,27 +353,14 @@
 
             {% else %}
 
-            <div class="hidden lg:flex items-center gap-9">
+            <div class="border-t border-slate-100 pt-5 flex flex-col gap-4">
 
-                <a href="{% url 'index' %}" class="nav-link text-sm font-semibold">
-                    Home
-                </a>
-
-                <a href="#blog" class="nav-link text-sm font-semibold">
-                    Articles
-                </a>
-
-                <a href="#about" class="nav-link text-sm font-semibold">
-                    About
-                </a>
-
-                <a href="{% url 'login' %}"
-                   class="text-sm font-bold text-[#101D36] hover:text-[#315B9A] transition">
+                <a href="{% url 'login' %}" class="font-bold text-[#101D36]">
                     Sign in
                 </a>
 
                 <a href="{% url 'register' %}"
-                   class="bg-[#101D36] text-white px-6 py-3 rounded-xl text-sm font-bold hover:bg-[#315B9A] transition">
+                   class="bg-[#101D36] text-white text-center py-4 rounded-xl font-bold">
                     Get started
                 </a>
 
@@ -249,47 +368,12 @@
 
             {% endif %}
 
-    
-
-        </nav>
-
-        <!-- MOBILE MENU -->
-        {% if not user.is_authenticated %}
-        <div id="mobile-menu"
-             class="mobile-menu hidden-menu absolute top-20 left-0 w-full bg-white border-b border-slate-100 shadow-xl lg:hidden">
-
-            <div class="max-w-7xl mx-auto px-5 py-7 flex flex-col gap-6">
-
-                <a href="{% url 'index' %}" class="font-semibold text-[#101D36] mobile-menu-link">
-                    Home
-                </a>
-
-                <a href="#blog" class="font-semibold text-[#101D36] mobile-menu-link">
-                    Articles
-                </a>
-
-                <a href="#about" class="font-semibold text-[#101D36] mobile-menu-link">
-                    About
-                </a>
-
-                <div class="border-t border-slate-100 pt-5 flex flex-col gap-4">
-
-                    <a href="{% url 'login' %}" class="font-bold text-[#101D36]">
-                        Sign in
-                    </a>
-
-                    <a href="{% url 'register' %}"
-                       class="bg-[#101D36] text-white text-center py-4 rounded-xl font-bold">
-                        Get started
-                    </a>
-
-                </div>
-
-            </div>
         </div>
-        {% endif %}
 
-    </header>
+    </div>
+
+</header>
+
 
 
     <!-- VISITOR HERO -->
@@ -961,7 +1045,7 @@
 
 
     <!-- EXTERNAL JAVASCRIPT -->
-    <script src="{% static 'blogSiteApp/scripts.js' %}"></script>
+<script src="{% static 'js/scripts.js' %}"></script>
 
 </body>
 </html>
