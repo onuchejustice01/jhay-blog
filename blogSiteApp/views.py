@@ -8,8 +8,11 @@ from django.db.models import Q
 def index(request):
     articles = Article.objects.all().order_by('-date_published')
 
+    login_greeting = request.session.pop('login_greeting', None)
+
     return render(request, 'index.html', {
-        'articles': articles
+        'articles': articles,
+        'login_greeting': login_greeting
     })
 
 def register(request):
@@ -40,21 +43,30 @@ def register(request):
     
 
 def login(request):
-   if request.method== 'POST':
+    if request.method == 'POST':
         username = request.POST['username']
         password = request.POST['password']
 
         user = auth.authenticate(username=username, password=password)
 
         if user is not None:
-          auth.login(request, user)
-          return redirect('/')
+            first_login = user.last_login is None
+
+            auth.login(request, user)
+
+            if first_login:
+                request.session['login_greeting'] = f'Welcome, {user.username}.'
+            else:
+                request.session['login_greeting'] = f'Welcome back, {user.username}.'
+
+            return redirect('/')
+
         else:
             messages.info(request, 'invalid credentials')
             return redirect('login')
 
-   else:
-       return render(request, 'login.html')
+    else:
+        return render(request, 'login.html')
 
 
      

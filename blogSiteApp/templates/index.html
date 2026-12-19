@@ -390,8 +390,12 @@
                             Your reading space
                         </p>
 
-                        <h1 class="text-3xl md:text-4xl font-extrabold text-[#101D36]">
-                            Welcome back, {{ user.username }}.
+                       <h1 class="text-3xl md:text-4xl font-extrabold text-[#101D36]">
+                            {% if login_greeting %}
+                                {{ login_greeting }}
+                            {% else %}
+                                Welcome back, {{ user.username }}.
+                            {% endif %}
                         </h1>
 
                         <p class="text-slate-500 mt-3 leading-7">
