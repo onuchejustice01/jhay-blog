@@ -262,7 +262,7 @@
                  {% for message in messages%}
                  <h6>{{message}}</h6>
                  {% endfor %}
-                <form method="POST" action="register" class="space-y-5">
+                <form method="POST" action="{% url 'register'%}" class="space-y-5">
                         {% csrf_token%}
                     <!-- USERNAME -->
                     <div>
