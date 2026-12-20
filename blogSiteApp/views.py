@@ -1,8 +1,10 @@
+from django.views.decorators.cache import never_cache
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User, auth
 from django.contrib import messages
 from .models import Article
 from django.db.models import Q
+
 
 # Create your views here.
 def index(request):
@@ -42,6 +44,7 @@ def register(request):
 
     
 
+@never_cache
 def login(request):
     if request.method == 'POST':
         username = request.POST['username']
